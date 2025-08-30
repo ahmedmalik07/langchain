@@ -1,0 +1,47 @@
+# Python
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.env
+.env
+.env.*
+*.sqlite3
+*.db
+*.log
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# VS Code
+.vscode/
+.history/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.envrc
+
+# Node.js
+node_modules/
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Others
+*.bak
+*.swp
+*.tmp
+*.cache

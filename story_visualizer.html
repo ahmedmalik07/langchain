@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Story Reader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .story-title {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .story-meta {
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .characters {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .character-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .character-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .scene {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .scene:hover {
+            transform: translateY(-5px);
+        }
+
+        .scene-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .scene-number {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .scene-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .scene-content {
+            padding: 30px;
+        }
+
+        .image-container {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .scene-image {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .scene-image:hover {
+            transform: scale(1.02);
+        }
+
+        .image-placeholder {
+            background: linear-gradient(45deg, #f0f2f5, #e1e7ed);
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .generate-image-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .generate-image-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .narrative {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .visual-description {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ffc107;
+        }
+
+        .image-prompt {
+            background: #d1ecf1;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #17a2b8;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-section {
+            background: rgba(255,255,255,0.9);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .file-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            float: right;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .story-title {
+                font-size: 2em;
+            }
+            
+            .scene-content {
+                padding: 20px;
+            }
+            
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Visual Story Reader</h1>
+            <p>Experience your AI-generated stories with beautiful visuals</p>
+        </div>
+
+        <div class="upload-section">
+            <h2>📁 Load Your Story</h2>
+            <p>Upload your generated story JSON file to visualize it</p>
+            <input type="file" id="storyFile" class="file-input" accept=".json">
+            <label for="storyFile" class="file-label">
+                Choose Story File
+            </label>
+        </div>
+
+        <div id="storyContent" style="display: none;">
+            <!-- Story content will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        let currentStory = null;
+
+        document.getElementById('storyFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        currentStory = JSON.parse(e.target.result);
+                        displayStory(currentStory);
+                        document.getElementById('storyContent').style.display = 'block';
+                    } catch (error) {
+                        alert('Error reading story file: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function displayStory(story) {
+            const content = document.getElementById('storyContent');
+            
+            let html = `
+                <div class="story-meta">
+                    <h1 class="story-title">${story.title}</h1>
+                    <div class="meta-grid">
+                        <div>
+                            <h3>🎭 Genre</h3>
+                            <p>${story.genre}</p>
+                        </div>
+                        <div>
+                            <h3>💭 Theme</h3>
+                            <p>${story.theme}</p>
+                        </div>
+                        <div class="characters">
+                            <h3>👥 Characters</h3>
+            `;
+            
+            for (const [name, description] of Object.entries(story.characters)) {
+                html += `
+                    <div class="character-item">
+                        <span class="character-name">${name}:</span> ${description}
+                    </div>
+                `;
+            }
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Add scenes
+            story.scenes.forEach(scene => {
+                html += `
+                    <div class="scene">
+                        <div class="scene-header">
+                            <div class="scene-number">🎬 Scene ${scene.scene_number}</div>
+                            <div class="scene-meta">
+                                <div><strong>📍 Setting:</strong> ${scene.setting}</div>
+                                <div><strong>😊 Mood:</strong> ${scene.mood}</div>
+                                <div><strong>👥 Characters:</strong> ${scene.characters_present.join(', ')}</div>
+                            </div>
+                        </div>
+                        <div class="scene-content">
+                            <div class="image-container">
+                                <div class="image-placeholder" id="placeholder-${scene.scene_number}">
+                                    🖼️ Image will appear here when generated
+                                    <br><br>
+                                    <button class="generate-image-btn" onclick="generateImage(${scene.scene_number})">
+                                        Generate with AI
+                                    </button>
+                                    <button class="generate-image-btn" onclick="uploadImage(${scene.scene_number})">
+                                        Upload Image
+                                    </button>
+                                </div>
+                                <input type="file" id="imageFile-${scene.scene_number}" style="display: none;" accept="image/*" onchange="handleImageUpload(${scene.scene_number}, this)">
+                            </div>
+                            
+                            <div class="narrative">
+                                <div class="section-title">📝 Narrative</div>
+                                ${scene.narrative_text}
+                            </div>
+                            
+                            <div class="visual-description">
+                                <div class="section-title">🎨 Visual Description</div>
+                                ${scene.visual_description}
+                            </div>
+                            
+                            <div class="image-prompt">
+                                <div class="section-title">
+                                    🖼️ AI Image Prompt
+                                    <button class="copy-btn" onclick="copyPrompt(${scene.scene_number})">Copy</button>
+                                </div>
+                                <div id="prompt-${scene.scene_number}">${scene.image_prompt}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            content.innerHTML = html;
+        }
+
+        function copyPrompt(sceneNumber) {
+            const prompt = document.getElementById(`prompt-${sceneNumber}`).textContent;
+            navigator.clipboard.writeText(prompt).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#28a745';
+                }, 2000);
+            });
+        }
+
+        function generateImage(sceneNumber) {
+            const placeholder = document.getElementById(`placeholder-${sceneNumber}`);
+            placeholder.innerHTML = `
+                <div class="loading"></div>
+                <br>
+                <p>This would connect to an AI image service like:</p>
+                <ul style="text-align: left; display: inline-block; margin-top: 10px;">
+                    <li>🎨 DALL-E</li>
+                    <li>🎨 Midjourney</li>
+                    <li>🎨 Stable Diffusion</li>
+                    <li>🎨 Leonardo AI</li>
+                </ul>
+                <br><br>
+                <button class="generate-image-btn" onclick="showImageServices()">
+                    Open AI Image Services
+                </button>
+            `;
+        }
+
+        function uploadImage(sceneNumber) {
+            document.getElementById(`imageFile-${sceneNumber}`).click();
+        }
+
+        function handleImageUpload(sceneNumber, input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const placeholder = document.getElementById(`placeholder-${sceneNumber}`);
+                    placeholder.innerHTML = `
+                        <img src="${e.target.result}" class="scene-image" alt="Scene ${sceneNumber}">
+                        <br><br>
+                        <button class="generate-image-btn" onclick="uploadImage(${sceneNumber})">
+                            Change Image
+                        </button>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function showImageServices() {
+            const services = [
+                { name: 'DALL-E', url: 'https://openai.com/dall-e-2' },
+                { name: 'Midjourney', url: 'https://midjourney.com' },
+                { name: 'Leonardo AI', url: 'https://leonardo.ai' },
+                { name: 'Stable Diffusion', url: 'https://stablediffusionweb.com' }
+            ];
+            
+            let message = 'AI Image Generation Services:\\n\\n';
+            services.forEach(service => {
+                message += `${service.name}: ${service.url}\\n`;
+            });
+            message += '\\nCopy the image prompt and paste it into any of these services!';
+            
+            alert(message);
+        }
+
+        // Load sample story if available
+        window.addEventListener('load', function() {
+            // You can auto-load a story here if needed
+            // For example, if you want to load the Elara story by default:
+            /*
+            fetch('elara_and_the_whispering_glade_story.json')
+                .then(response => response.json())
+                .then(story => {
+                    currentStory = story;
+                    displayStory(story);
+                    document.getElementById('storyContent').style.display = 'block';
+                })
+                .catch(error => console.log('No default story found'));
+            */
+        });
+    </script>
+</body>
+</html>
